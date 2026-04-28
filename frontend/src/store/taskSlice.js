@@ -7,22 +7,36 @@ export const fetchTasks = createAsyncThunk(
   "tasks/fetchTasks",
   async (_, thunkAPI) => {
     const token = thunkAPI.getState().auth.token;
-    const response = await axios.get(API_URL, {
+    const res = await axios.get(API_URL, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    return response.data;
+    return res.data;
+  },
+);
+
+export const fetchInsights = createAsyncThunk(
+  "tasks/fetchInsights",
+  async (_, thunkAPI) => {
+    const token = thunkAPI.getState().auth.token;
+    const res = await axios.get(`${API_URL}/insights`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data;
   },
 );
 
 const taskSlice = createSlice({
   name: "tasks",
-  initialState: { list: [], status: "idle" },
+  initialState: { list: [], insights: null },
   reducers: {},
   extraReducers: (builder) => {
     builder.addCase(fetchTasks.fulfilled, (state, action) => {
       state.list = action.payload;
-      state.status = "succeeded";
+    });
+    builder.addCase(fetchInsights.fulfilled, (state, action) => {
+      state.insights = action.payload;
     });
   },
 });
+
 export default taskSlice.reducer;

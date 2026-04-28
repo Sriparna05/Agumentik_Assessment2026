@@ -1,49 +1,35 @@
 import { useSelector } from "react-redux";
 
 export default function Insights() {
-  const tasks = useSelector((state) => state.tasks.list);
+  const insights = useSelector((state) => state.tasks.insights);
+  if (!insights) return null;
 
-  const total = tasks.length;
-  const completed = tasks.filter((t) => t.status === "Completed").length;
-  const pending = total - completed;
-
-  // Tasks completed today
-  const today = new Date().toDateString();
-  const completedToday = tasks.filter(
-    (t) =>
-      t.status === "Completed" &&
-      new Date(t.updatedAt).toDateString() === today,
-  ).length;
-
-  // Most active category
-  const categories = tasks.map((t) => t.category);
-  const mostActive =
-    categories
-      .sort(
-        (a, b) =>
-          categories.filter((v) => v === a).length -
-          categories.filter((v) => v === b).length,
-      )
-      .pop() || "N/A";
+  const cards = [
+    { label: "Total Tasks", value: insights.total, color: "text-blue-600" },
+    { label: "Pending", value: insights.pending, color: "text-orange-500" },
+    {
+      label: "Completed Today",
+      value: insights.dailyActivity,
+      color: "text-green-600",
+    },
+    {
+      label: "Top Category",
+      value: insights.mostActiveCategory,
+      color: "text-purple-600",
+    },
+  ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-sm text-gray-500">Total Tasks</p>
-        <p className="text-2xl font-bold">{total}</p>
-      </div>
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-sm text-gray-500">Completed Today</p>
-        <p className="text-2xl font-bold text-green-600">{completedToday}</p>
-      </div>
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-sm text-gray-500">Pending Tasks</p>
-        <p className="text-2xl font-bold text-orange-500">{pending}</p>
-      </div>
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-sm text-gray-500">Top Category</p>
-        <p className="text-xl font-bold text-blue-600 truncate">{mostActive}</p>
-      </div>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      {cards.map((c, i) => (
+        <div
+          key={i}
+          className="bg-white p-5 rounded-xl shadow-sm border border-gray-100"
+        >
+          <p className="text-sm text-gray-500 font-medium">{c.label}</p>
+          <p className={`text-2xl font-bold mt-1 ${c.color}`}>{c.value}</p>
+        </div>
+      ))}
     </div>
   );
 }

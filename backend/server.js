@@ -5,33 +5,33 @@ const cors = require("cors");
 const http = require("http");
 const { Server } = require("socket.io");
 
+const authRoutes = require("./routes/authRoutes");
+const taskRoutes = require("./routes/taskRoutes");
+
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-  },
+  cors: { origin: "*", methods: ["GET", "POST", "PUT", "DELETE"] },
 });
 
 app.use(cors());
 app.use(express.json());
-app.set("io", io); // Make io accessible in routes
+app.set("io", io); // Inject socket.io into routes
 
-// Socket.io Real-time setup
 io.on("connection", (socket) => {
   socket.on("joinRoom", (userId) => {
-    socket.join(userId); // Users only get updates for their own tasks
+    socket.join(userId);
   });
 });
 
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"));
+  .then(() => console.log("MongoDB Connected"))
+  .catch((err) => console.log(err));
 
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/tasks", require("./routes/taskRoutes"));
+app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
 
-server.listen(process.env.PORT, () =>
-  console.log(`Server running on port ${process.env.PORT}`),
-);
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
